@@ -90,6 +90,7 @@ export class ShopeeAdapter implements Platform {
   constructor(
     private client: ShopeeClient,
     private currency: string,
+    private customerRepliesEnabled = false,
   ) {}
 
   // ── helpers ───────────────────────────────────────────────────────────--
@@ -420,6 +421,9 @@ export class ShopeeAdapter implements Platform {
   }
 
   async replyToMessage(p: ReplyMessageParams): Promise<void> {
+    if (!this.customerRepliesEnabled) {
+      throw new UnsupportedOperationError("Sending customer replies is disabled in Sellabot.");
+    }
     await this.client.call(PATHS.chatSendMessage, {
       method: "POST",
       body: {
@@ -448,6 +452,9 @@ export class ShopeeAdapter implements Platform {
   }
 
   async replyToReview(p: ReplyReviewParams): Promise<void> {
+    if (!this.customerRepliesEnabled) {
+      throw new UnsupportedOperationError("Sending customer replies is disabled in Sellabot.");
+    }
     await this.client.call(PATHS.commentReply, {
       method: "POST",
       body: { comment_list: [{ comment_id: Number(p.reviewId), comment: p.text }] },

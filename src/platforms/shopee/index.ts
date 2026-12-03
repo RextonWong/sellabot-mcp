@@ -52,7 +52,7 @@ export function createShopeeAdapter(
   );
 
   const currency = REGION_CURRENCY[config.shopee.region] ?? "MYR";
-  return new ShopeeAdapter(client, currency);
+  return new ShopeeAdapter(client, currency, config.server.customerRepliesEnabled);
 }
 
 export { ShopeeAuth } from "./auth.js";

@@ -42,6 +42,7 @@ const ConfigSchema = z.object({
   }),
   server: z.object({
     readOnly: z.boolean(),
+    customerRepliesEnabled: z.boolean(),
     logLevel: z.enum(["debug", "info", "warn", "error"]),
     requestTimeoutMs: z.coerce.number().int().positive().default(15000),
     maxRetries: z.coerce.number().int().min(0).default(3),
@@ -95,6 +96,7 @@ let cached: Config | null = null;
 export function loadConfig(): Config {
   if (cached) return cached;
 
+  const customerRepliesEnabled = boolish.parse(process.env.CUSTOMER_REPLIES_ENABLED);
   const raw = {
     ai: {
       provider: process.env.AGENT_PROVIDER ?? "anthropic",
@@ -120,6 +122,7 @@ export function loadConfig(): Config {
     },
     server: {
       readOnly: boolish.parse(process.env.READ_ONLY),
+      customerRepliesEnabled,
       logLevel: (process.env.LOG_LEVEL as LogLevel) || "info",
       requestTimeoutMs: process.env.REQUEST_TIMEOUT_MS,
       maxRetries: process.env.MAX_RETRIES,
@@ -143,7 +146,7 @@ export function loadConfig(): Config {
           telegramChatId: process.env.TELEGRAM_CHAT_ID || undefined,
           lowStockThreshold: process.env.LOW_STOCK_THRESHOLD || 5,
           timezone: process.env.TIMEZONE || "Asia/Kuala_Lumpur",
-          autoReplyReviews: boolish.parse(process.env.AUTO_REPLY_REVIEWS),
+          autoReplyReviews: customerRepliesEnabled && boolish.parse(process.env.AUTO_REPLY_REVIEWS),
           autoAcceptUnpaidCancellations: boolish.parse(process.env.AUTO_ACCEPT_UNPAID_CANCELLATIONS),
           restockAlertDays: process.env.RESTOCK_ALERT_DAYS || 7,
           autoCreateVoucher: boolish.parse(process.env.AUTO_CREATE_VOUCHER),

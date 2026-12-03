@@ -31,6 +31,8 @@ services:
         sync: false
 
       # ── Server behavior ──────────────────────────────────────────────
+      - key: CUSTOMER_REPLIES_ENABLED
+        value: "false"
       - key: LOG_LEVEL
         value: info
       - key: REQUEST_TIMEOUT_MS

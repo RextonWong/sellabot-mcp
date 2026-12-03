@@ -15,26 +15,6 @@ export function registerCustomerServiceTools(ctx: ToolContext) {
       platform.getMessages({ status: a.status, limit: a.limit, cursor: a.cursor }),
   });
 
-  mutationTool(ctx, {
-    name: "reply_to_message",
-    title: "Reply to message",
-    description: "Send a reply in a buyer conversation.",
-    tier: "ROUTINE",
-    capability: "customer_service",
-    schema: {
-      conversation_id: z.string(),
-      text: z.string(),
-      attachments: z.array(z.string()).optional(),
-    },
-    effect: (a) => `Reply to conversation ${a.conversation_id}: "${a.text.slice(0, 80)}".`,
-    handler: (a, platform) =>
-      platform.replyToMessage({
-        conversationId: a.conversation_id,
-        text: a.text,
-        attachments: a.attachments,
-      }),
-  });
-
   readTool(ctx, {
     name: "get_reviews",
     title: "Get reviews",
@@ -53,6 +33,28 @@ export function registerCustomerServiceTools(ctx: ToolContext) {
         replied: a.replied,
         limit: a.limit,
         cursor: a.cursor,
+      }),
+  });
+
+  if (!ctx.config.server.customerRepliesEnabled) return;
+
+  mutationTool(ctx, {
+    name: "reply_to_message",
+    title: "Reply to message",
+    description: "Send a reply in a buyer conversation.",
+    tier: "ROUTINE",
+    capability: "customer_service",
+    schema: {
+      conversation_id: z.string(),
+      text: z.string(),
+      attachments: z.array(z.string()).optional(),
+    },
+    effect: (a) => `Reply to conversation ${a.conversation_id}: "${a.text.slice(0, 80)}".`,
+    handler: (a, platform) =>
+      platform.replyToMessage({
+        conversationId: a.conversation_id,
+        text: a.text,
+        attachments: a.attachments,
       }),
   });
 
